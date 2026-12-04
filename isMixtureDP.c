@@ -7,6 +7,8 @@ int isMixtureDP(const int *A, int n, const int *B, int m, const int *C, int s)
         return 0;
 
     unsigned char *t = malloc((size_t)(n + 1) * (m + 1) * sizeof(unsigned char));
+    if (t == NULL)
+        return 0;
 
     for (int p = 0; p < (n + 1) * (m + 1); p++)
         t[p] = 0;
