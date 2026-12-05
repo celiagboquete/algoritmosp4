@@ -27,10 +27,12 @@ int isMixtureCX(const int *A, int n, const int *B, int m, const int *C, int s)
 
         int k = i + j - 1;
 
-        /* if k > s: return True;
-         * (ver nota: se traduce como "llegar al estado final") */
-        if (i == n + 1 && j == m + 1)
+        if (k > s) {
+            free(Known);
+            free(Ti);
+            free(Tj);
             return 1;
+        }
 
         if (i < n + 1 && A[i - 1] == C[k - 1]
                 && !Known[(i + 1 - 1) * (m + 1) + (j - 1)]) {
@@ -52,7 +54,6 @@ int isMixtureCX(const int *A, int n, const int *B, int m, const int *C, int s)
             Known[(i - 1) * (m + 1) + (j + 1 - 1)] = 1;
         }
     }
-
 
     free(Known);
     free(Ti);
