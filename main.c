@@ -239,7 +239,7 @@ int main(void)
     else
         printf("\n%d test(s) fallan.\n", fallos);
 
-    int tamanos[] = {20, 40, 80, 160, 320, 640, 1280, 2560, 5120};
+    int tamanos[] = {160, 320, 640, 1280, 2560, 5120, 10240, 20480};
     int nt = (int)(sizeof(tamanos) / sizeof(tamanos[0]));
 
     escenario("2 elementos",           2,   tamanos, nt);
