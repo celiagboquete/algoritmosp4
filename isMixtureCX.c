@@ -1,62 +1,62 @@
 #include <stdlib.h>
+#include <stdbool.h>
 #include "esmezcla.h"
 
-int isMixtureCX(const int *A, int n, const int *B, int m, const int *C, int s)
-{
+int isMixtureCX(const int *A, int n, const int *B, int m, const int *C, int s) {
     if (n + m != s)
-        return 0;
+        return false;
 
-    unsigned char *Known = malloc((size_t)(n + 1) * (m + 1) * sizeof(unsigned char));
-    for (int p = 0; p < (n + 1) * (m + 1); p++)
-        Known[p] = 0;
-    Known[(1 - 1) * (m + 1) + (1 - 1)] = 1;
+    bool **Known = malloc((n + 2) * sizeof(bool *));
+    for (int i = 0; i <= n + 1; i++) {
+        Known[i] = malloc((m + 2) * sizeof(bool));
+        for (int j = 0; j <= m + 1; j++)
+            Known[i][j] = false;
+    }
+    Known[1][1] = true;
 
-    int *Ti = malloc((size_t)(n + 1) * (m + 1) * sizeof(int));
-    int *Tj = malloc((size_t)(n + 1) * (m + 1) * sizeof(int));
+    int *Trial_i = malloc((n + 1) * (m + 1) * sizeof(int));
+    int *Trial_j = malloc((n + 1) * (m + 1) * sizeof(int));
     int trial_size = 0;
-    Ti[trial_size] = 1;
-    Tj[trial_size] = 1;
+
+    Trial_i[trial_size] = 1;
+    Trial_j[trial_size] = 1;
     trial_size++;
 
     while (trial_size > 0) {
-
-        int i = Ti[trial_size - 1];
-        int j = Tj[trial_size - 1];
-
+        int i = Trial_i[trial_size - 1];
+        int j = Trial_j[trial_size - 1];
         trial_size--;
 
         int k = i + j - 1;
 
         if (k > s) {
+            for (int r = 0; r <= n + 1; r++)
+                free(Known[r]);
             free(Known);
-            free(Ti);
-            free(Tj);
-            return 1;
+            free(Trial_i);
+            free(Trial_j);
+            return true;
         }
 
-        if (i < n + 1 && A[i - 1] == C[k - 1]
-                && !Known[(i + 1 - 1) * (m + 1) + (j - 1)]) {
-
-            Ti[trial_size] = i + 1;
-            Tj[trial_size] = j;
+        if (i < n + 1 && A[i - 1] == C[k - 1] && !Known[i + 1][j]) {
+            Trial_i[trial_size] = i + 1;
+            Trial_j[trial_size] = j;
             trial_size++;
-
-            Known[(i + 1 - 1) * (m + 1) + (j - 1)] = 1;
+            Known[i + 1][j] = true;
         }
 
-        if (j < m + 1 && B[j - 1] == C[k - 1]
-                && !Known[(i - 1) * (m + 1) + (j + 1 - 1)]) {
-
-            Ti[trial_size] = i;
-            Tj[trial_size] = j + 1;
+        if (j < m + 1 && B[j - 1] == C[k - 1] && !Known[i][j + 1]) {
+            Trial_i[trial_size] = i;
+            Trial_j[trial_size] = j + 1;
             trial_size++;
-
-            Known[(i - 1) * (m + 1) + (j + 1 - 1)] = 1;
+            Known[i][j + 1] = true;
         }
     }
 
+    for (int r = 0; r <= n + 1; r++)
+        free(Known[r]);
     free(Known);
-    free(Ti);
-    free(Tj);
-    return 0;
+    free(Trial_i);
+    free(Trial_j);
+    return false;
 }
