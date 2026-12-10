@@ -169,9 +169,11 @@ void imprimir_tabla(const char *titulo,
                     int (*f)(const int *, int, const int *, int, const int *, int),
                     int alphabet, int tamanos[], int nt) {
     printf("\n--- %s ---\n", titulo);
-    printf("%-7s | %12s | %-6s | %12s | %12s | %12s\n",
-           "n", "t(n) (us)", "K", "t/n^1.8", "t/n^2.0", "t/n^2.2");
-    printf("--------+--------------+--------+--------------+--------------+--------------\n");
+    printf("%-6s | %10s | %5s | %10s | %10s | %10s | %10s | %10s | %6s\n",
+           "n", "t(n)(us)", "K", "t/n", "t/n^1.5", "t/n^1.8", "t/n^2.0", "t/n^2.2", "exp");
+    printf("-------+------------+-------+------------+------------+------------+------------+------------+-------\n");
+
+    double t_prev = 0.0;
 
     for (int idx = 0; idx < nt; idx++) {
         int n = tamanos[idx];
@@ -184,13 +186,17 @@ void imprimir_tabla(const char *titulo,
         int ok = 0, k_used = 1;
         double t = medir(f, A, n, B, n, C, 2 * n, &ok, &k_used);
 
-        double sub   = t / pow(n, 1.8);
-        double tight = t / pow(n, 2.0);
-        double over  = t / pow(n, 2.2);
-        char flag = (k_used > 1) ? '*' : ' ';
+        double exp_est = (idx > 0 && t_prev > 0.0) ? log2(t / t_prev) : 0.0;
+        t_prev = t;
 
-        printf("%-7d | %12.2f | %5d%c | %12.6f | %12.6f | %12.6f\n",
-               n, t, k_used, flag, sub, tight, over);
+        printf("%-6d | %10.2f | %5d | %10.6f | %10.6f | %10.6f | %10.6f | %10.6f | %6.2f\n",
+               n, t, k_used,
+               t / n,
+               t / pow(n, 1.5),
+               t / pow(n, 1.8),
+               t / pow(n, 2.0),
+               t / pow(n, 2.2),
+               exp_est);
 
         if (!ok)
             printf("AVISO: resultado inesperado (0) para n=%d\n", n);
@@ -200,7 +206,6 @@ void imprimir_tabla(const char *titulo,
         free(C);
     }
 }
-
 void escenario(const char *nombre, int alphabet, int tamanos[], int nt) {
     printf("\n============================================================\n");
     printf("ESCENARIO: %s\n", nombre);
