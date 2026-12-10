@@ -165,47 +165,83 @@ double medir(int (*f)(const int *, int, const int *, int, const int *, int),
     return elapsed;
 }
 
-void imprimir_tabla(const char *titulo,
-                    int (*f)(const int *, int, const int *, int, const int *, int),
-                    int alphabet, int tamanos[], int nt) {
-    printf("\n--- %s ---\n", titulo);
-    printf("%-6s | %10s | %5s | %10s | %10s | %10s | %10s | %10s | %6s\n",
-           "n", "t(n)(us)", "K", "t/n", "t/n^1.5", "t/n^1.8", "t/n^2.0", "t/n^2.2", "exp");
-    printf("-------+------------+-------+------------+------------+------------+------------+------------+-------\n");
+void imprimir_tabla_DP(int alfabeto, int tamanos[], int nt) {
+    printf("\nisMixtureDP\n");
+    printf("%-7s %12s %7s %12s %12s %12s\n",
+           "n", "t(n) (us)", "K", "t/n^1.6", "t/n^2.0", "t/n^2.2");
 
-    double t_prev = 0.0;
+    for (int i = 0; i < nt; i++) {
+        int n = tamanos[i];
+        int tam_alf = alfabeto;
+        if (alfabeto == 0)
+            tam_alf = n;
 
-    for (int idx = 0; idx < nt; idx++) {
-        int n = tamanos[idx];
-        int alpha = (alphabet == 0) ? n : alphabet;
-
-        int *A = create_word(n, alpha);
-        int *B = create_word(n, alpha);
+        int *A = create_word(n, tam_alf);
+        int *B = create_word(n, tam_alf);
         int *C = mix_words(A, n, B, n, 1);
 
-        int ok = 0, k_used = 1;
-        double t = medir(f, A, n, B, n, C, 2 * n, &ok, &k_used);
+        int ok = 0, k = 1;
+        double t = medir(isMixtureDP, A, n, B, n, C, 2 * n, &ok, &k);
 
-        double exp_est = (idx > 0 && t_prev > 0.0) ? log2(t / t_prev) : 0.0;
-        t_prev = t;
+        double sub = t / pow(n, 1.6);
+        double aj = t / pow(n, 2.0);
+        double sob = t / pow(n, 2.2);
 
-        printf("%-6d | %10.2f | %5d | %10.6f | %10.6f | %10.6f | %10.6f | %10.6f | %6.2f\n",
-               n, t, k_used,
-               t / n,
-               t / pow(n, 1.5),
-               t / pow(n, 1.8),
-               t / pow(n, 2.0),
-               t / pow(n, 2.2),
-               exp_est);
+        char marca = ' ';
+        if (k > 1)
+            marca = '*';
 
-        if (!ok)
-            printf("AVISO: resultado inesperado (0) para n=%d\n", n);
+        printf("%-7d %12.2f %6d%c %12.6f %12.6f %12.6f\n",
+               n, t, k, marca, sub, aj, sob);
 
         free(A);
         free(B);
         free(C);
     }
 }
+
+void imprimir_tabla_CX(int alfabeto, int tamanos[], int nt) {
+    printf("\nisMixtureCX\n");
+    printf("%-7s %12s %7s %12s %12s %12s\n",
+           "n", "t(n) (us)", "K", "t/n^2.0", "t/n^2.2", "t/n^2.4");
+
+    for (int i = 0; i < nt; i++) {
+        int n = tamanos[i];
+        int tam_alf = alfabeto;
+        if (alfabeto == 0)
+            tam_alf = n;
+
+        int *A = create_word(n, tam_alf);
+        int *B = create_word(n, tam_alf);
+        int *C = mix_words(A, n, B, n, 1);
+
+        int ok = 0, k = 1;
+        double t = medir(isMixtureCX, A, n, B, n, C, 2 * n, &ok, &k);
+
+        double sub = t / pow(n, 2.0);
+        double aj = t / pow(n, 2.2);
+        double sob = t / pow(n, 2.4);
+
+        char marca = ' ';
+        if (k > 1)
+            marca = '*';
+
+        printf("%-7d %12.2f %6d%c %12.6f %12.6f %12.6f\n",
+               n, t, k, marca, sub, aj, sob);
+
+        free(A);
+        free(B);
+        free(C);
+    }
+}
+
+void escenario(const char *nombre, int alfabeto, int tamanos[], int nt) {
+    printf("\nESCENARIO: %s\n", nombre);
+
+    imprimir_tabla_DP(alfabeto, tamanos, nt);
+    imprimir_tabla_CX(alfabeto, tamanos, nt);
+}
+
 void escenario(const char *nombre, int alphabet, int tamanos[], int nt) {
     printf("\n============================================================\n");
     printf("ESCENARIO: %s\n", nombre);
