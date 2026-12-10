@@ -235,20 +235,13 @@ void imprimir_tabla_CX(int alfabeto, int tamanos[], int nt) {
     }
 }
 
+
+
 void escenario(const char *nombre, int alfabeto, int tamanos[], int nt) {
     printf("\nESCENARIO: %s\n", nombre);
 
     imprimir_tabla_DP(alfabeto, tamanos, nt);
     imprimir_tabla_CX(alfabeto, tamanos, nt);
-}
-
-void escenario(const char *nombre, int alphabet, int tamanos[], int nt) {
-    printf("\n============================================================\n");
-    printf("ESCENARIO: %s\n", nombre);
-    printf("============================================================\n");
-
-    imprimir_tabla("isMixtureDP", isMixtureDP, alphabet, tamanos, nt);
-    imprimir_tabla("isMixtureCX", isMixtureCX, alphabet, tamanos, nt);
 }
 
 int main() {
