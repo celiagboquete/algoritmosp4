@@ -77,8 +77,7 @@ int test_correctitud() {
     for (int c = 0; c < ncasos; c++) {
         int s = strlen(casos[c]);
         int *C = malloc(s * sizeof(int));
-        if (C == NULL)
-            return fallos + 1;
+
 
         for (int i = 0; i < s; i++)
             C[i] = casos[c][i];
